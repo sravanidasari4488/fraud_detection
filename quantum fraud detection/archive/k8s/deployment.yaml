@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quantum-fraud-detection
+  labels:
+    app: quantum-fraud-detection
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: quantum-fraud-detection
+  template:
+    metadata:
+      labels:
+        app: quantum-fraud-detection
+    spec:
+      containers:
+      - name: quantum-fraud-detection
+        image: us.icr.io/your-namespace/quantum-fraud-detection:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: IBMQ_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: ibmq-secret
+              key: token
+        - name: FLASK_ENV
+          value: "production"
+        - name: PORT
+          value: "8080"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: quantum-fraud-service
+  labels:
+    app: quantum-fraud-detection
+spec:
+  selector:
+    app: quantum-fraud-detection
+  ports:
+  - port: 80
+    targetPort: 8080
+    protocol: TCP
+  type: LoadBalancer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: quantum-fraud-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  rules:
+  - host: quantum-fraud.yourdomain.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: quantum-fraud-service
+            port:
+              number: 80

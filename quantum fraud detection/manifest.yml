@@ -1,0 +1,22 @@
+applications:
+- name: quantum-fraud-detection
+  memory: 512M
+  instances: 1
+  buildpack: python_buildpack
+  env:
+    IBMQ_TOKEN: ${IBMQ_TOKEN}
+    FLASK_ENV: production
+    PORT: 8080
+    PYTHONPATH: /app
+  services:
+    - quantum-fraud-db
+  scaling:
+    min_instances: 1
+    max_instances: 5
+    cpu_threshold: 70
+  health-check-type: http
+  health-check-http-endpoint: /api/health
+  timeout: 180
+
+
+

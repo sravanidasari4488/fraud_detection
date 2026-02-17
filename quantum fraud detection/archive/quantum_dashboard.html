@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏆 Quantum Fraud Detection - Hackathon Winner</title>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-bottom: 2px solid #00d4ff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header h1 {
+            background: linear-gradient(45deg, #00d4ff, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 10px #00d4ff); }
+            to { filter: drop-shadow(0 0 20px #00d4ff) drop-shadow(0 0 30px #ff6b6b); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .metric-card:hover::before {
+            left: 100%;
+        }
+
+        .metric-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.3);
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #00d4ff;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            font-size: 1rem;
+            color: #cccccc;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .chart-section h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .quantum-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .quantum-section h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .qubit-visualization {
+            display: flex;
+            justify-content: space-around;
+            margin: 1rem 0;
+        }
+
+        .qubit {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #00d4ff, #4ecdc4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+            position: relative;
+        }
+
+        .qubit::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            border: 2px solid #00d4ff;
+            animation: ripple 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes ripple {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        .transactions-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .transactions-section h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .transaction-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-left: 4px solid #00d4ff;
+            transition: all 0.3s ease;
+        }
+
+        .transaction-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .transaction-id {
+            font-weight: bold;
+            color: #00d4ff;
+        }
+
+        .fraud-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-normal { background: #4ecdc4; color: #000; }
+        .status-suspicious { background: #ffd93d; color: #000; }
+        .status-high-risk { background: #ff6b6b; color: #fff; }
+        .status-fraud { background: #ff0000; color: #fff; }
+
+        .transaction-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .detail-label {
+            color: #cccccc;
+        }
+
+        .detail-value {
+            color: #ffffff;
+            font-weight: bold;
+        }
+
+        .test-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 1.5rem;
+        }
+
+        .test-section h3 {
+            color: #00d4ff;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #cccccc;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #00d4ff, #4ecdc4);
+            color: #000;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: blink 1s infinite;
+        }
+
+        .status-online { background: #4ecdc4; }
+        .status-offline { background: #ff6b6b; }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+
+        .alert {
+            background: rgba(255, 107, 107, 0.2);
+            border: 1px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .success {
+            background: rgba(78, 205, 196, 0.2);
+            border-color: #4ecdc4;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #00d4ff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-atom"></i> Quantum Fraud Detection System</h1>
+        <div style="text-align: center; margin-top: 0.5rem;">
+            <span class="status-indicator status-online"></span>
+            <span>System Status: <span id="system-status">ONLINE</span></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Performance Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-value" id="total-transactions">0</div>
+                <div class="metric-label">Total Transactions</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="fraud-detected">0</div>
+                <div class="metric-label">Fraud Detected</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="quantum-accuracy">0%</div>
+                <div class="metric-label">Quantum Accuracy</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="avg-processing-time">0ms</div>
+                <div class="metric-label">Avg Processing Time</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="quantum-error-rate">0%</div>
+                <div class="metric-label">Quantum Error Rate</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-value" id="blockchain-txs">0</div>
+                <div class="metric-label">Blockchain Transactions</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Charts and Performance -->
+            <div class="chart-section">
+                <h3><i class="fas fa-chart-line"></i> Real-Time Performance</h3>
+                <canvas id="performance-chart" width="400" height="200"></canvas>
+            </div>
+
+            <!-- Quantum Circuit State -->
+            <div class="quantum-section">
+                <h3><i class="fas fa-microchip"></i> Quantum Circuit State</h3>
+                <div class="qubit-visualization" id="qubit-visualization">
+                    <!-- Qubits will be dynamically generated -->
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div><strong>Circuit Depth:</strong> <span id="circuit-depth">0</span></div>
+                    <div><strong>Entanglement:</strong> <span id="entanglement">0.00</span></div>
+                    <div><strong>Coherence Time:</strong> <span id="coherence-time">0</span> μs</div>
+                    <div><strong>Error Rate:</strong> <span id="error-rate">0.00%</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Transactions -->
+        <div class="transactions-section">
+            <h3><i class="fas fa-stream"></i> Live Transactions</h3>
+            <div id="transactions-list">
+                <!-- Transactions will be dynamically added here -->
+            </div>
+        </div>
+
+        <!-- Test Transaction -->
+        <div class="test-section">
+            <h3><i class="fas fa-flask"></i> Test Transaction</h3>
+            <form id="test-form">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                    <div class="form-group">
+                        <label for="amount">Amount ($)</label>
+                        <input type="number" id="amount" value="75000" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <select id="location">
+                            <option value="Cayman Islands">Cayman Islands</option>
+                            <option value="New York">New York</option>
+                            <option value="London">London</option>
+                            <option value="Singapore">Singapore</option>
+                            <option value="Mauritius">Mauritius</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="merchant">Merchant</label>
+                        <select id="merchant">
+                            <option value="Offshore Bank">Offshore Bank</option>
+                            <option value="Online Casino">Online Casino</option>
+                            <option value="Cryptocurrency Exchange">Cryptocurrency Exchange</option>
+                            <option value="Regular Store">Regular Store</option>
+                            <option value="Mixer Service">Mixer Service</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="user-age">User Age</label>
+                        <input type="number" id="user-age" value="28" min="18" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label for="hour">Hour (0-23)</label>
+                        <input type="number" id="hour" value="2" min="0" max="23">
+                    </div>
+                    <div class="form-group">
+                        <label for="transaction-type">Transaction Type</label>
+                        <select id="transaction-type">
+                            <option value="BANK_TRANSFER">Bank Transfer</option>
+                            <option value="CREDIT_CARD">Credit Card</option>
+                            <option value="CRYPTO">Cryptocurrency</option>
+                            <option value="NFT">NFT</option>
+                            <option value="DEFI">DeFi</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn" style="margin-top: 1rem;">
+                    <i class="fas fa-play"></i> Test Fraud Detection
+                </button>
+            </form>
+            <div id="test-result" style="margin-top: 1rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Socket.IO connection
+        const socket = io('http://localhost:5000');
+        
+        // Chart.js configuration
+        const ctx = document.getElementById('performance-chart').getContext('2d');
+        const performanceChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Fraud Rate (%)',
+                    data: [],
+                    borderColor: '#00d4ff',
+                    backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Processing Time (ms)',
+                    data: [],
+                    borderColor: '#ff6b6b',
+                    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#ffffff'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#ffffff' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    },
+                    y: {
+                        ticks: { color: '#ffffff' },
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                    }
+                }
+            }
+        });
+
+        // Initialize qubit visualization
+        function initializeQubits() {
+            const container = document.getElementById('qubit-visualization');
+            container.innerHTML = '';
+            for (let i = 0; i < 6; i++) {
+                const qubit = document.createElement('div');
+                qubit.className = 'qubit';
+                qubit.textContent = i;
+                container.appendChild(qubit);
+            }
+        }
+
+        // Update metrics
+        function updateMetrics(data) {
+            document.getElementById('total-transactions').textContent = data.total_transactions || 0;
+            document.getElementById('fraud-detected').textContent = data.fraud_detected || 0;
+            document.getElementById('quantum-accuracy').textContent = `${((data.quantum_accuracy || 0) * 100).toFixed(1)}%`;
+            document.getElementById('avg-processing-time').textContent = `${((data.processing_time_avg || 0) * 1000).toFixed(1)}ms`;
+            document.getElementById('quantum-error-rate').textContent = `${((data.error_rate || 0) * 100).toFixed(2)}%`;
+            document.getElementById('blockchain-txs').textContent = data.blockchain_transactions || 0;
+        }
+
+        // Update quantum circuit state
+        function updateQuantumState(data) {
+            if (data.quantum_circuit_state) {
+                document.getElementById('circuit-depth').textContent = data.quantum_circuit_state.circuit_depth || 0;
+                document.getElementById('entanglement').textContent = (data.quantum_circuit_state.entanglement_measure || 0).toFixed(2);
+                document.getElementById('coherence-time').textContent = (data.quantum_circuit_state.coherence_time || 0).toFixed(1);
+                document.getElementById('error-rate').textContent = `${((data.quantum_circuit_state.error_rate || 0) * 100).toFixed(2)}%`;
+            }
+        }
+
+        // Update transactions list
+        function updateTransactions(transactions) {
+            const container = document.getElementById('transactions-list');
+            container.innerHTML = '';
+            
+            transactions.slice(-10).reverse().forEach(tx => {
+                const item = document.createElement('div');
+                item.className = 'transaction-item';
+                
+                const statusClass = `status-${tx.fraud_status.toLowerCase().replace(' ', '-')}`;
+                
+                item.innerHTML = `
+                    <div class="transaction-header">
+                        <span class="transaction-id">${tx.transaction_id}</span>
+                        <span class="fraud-status ${statusClass}">${tx.fraud_status}</span>
+                    </div>
+                    <div class="transaction-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Amount:</span>
+                            <span class="detail-value">$${tx.amount.toLocaleString()}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Location:</span>
+                            <span class="detail-value">${tx.location}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Merchant:</span>
+                            <span class="detail-value">${tx.merchant}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Quantum Score:</span>
+                            <span class="detail-value">${(tx.quantum_score * 100).toFixed(1)}%</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Time:</span>
+                            <span class="detail-value">${new Date(tx.timestamp).toLocaleTimeString()}</span>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Update chart
+        function updateChart(data) {
+            const now = new Date().toLocaleTimeString();
+            
+            performanceChart.data.labels.push(now);
+            performanceChart.data.datasets[0].data.push((data.fraud_rate || 0) * 100);
+            performanceChart.data.datasets[1].data.push((data.processing_time_avg || 0) * 1000);
+            
+            if (performanceChart.data.labels.length > 20) {
+                performanceChart.data.labels.shift();
+                performanceChart.data.datasets[0].data.shift();
+                performanceChart.data.datasets[1].data.shift();
+            }
+            
+            performanceChart.update('none');
+        }
+
+        // Socket.IO event handlers
+        socket.on('connect', () => {
+            document.getElementById('system-status').textContent = 'ONLINE';
+            document.getElementById('system-status').style.color = '#4ecdc4';
+        });
+
+        socket.on('disconnect', () => {
+            document.getElementById('system-status').textContent = 'OFFLINE';
+            document.getElementById('system-status').style.color = '#ff6b6b';
+        });
+
+        socket.on('quantum_update', (data) => {
+            updateMetrics(data.performance_metrics);
+            updateQuantumState(data);
+            updateTransactions(data.live_transactions);
+            updateChart(data.performance_metrics);
+        });
+
+        // Test form handler
+        document.getElementById('test-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const resultDiv = document.getElementById('test-result');
+            resultDiv.innerHTML = '<div class="loading"></div> Testing transaction...';
+            
+            const formData = {
+                amount: parseFloat(document.getElementById('amount').value),
+                location: document.getElementById('location').value,
+                merchant: document.getElementById('merchant').value,
+                user_age: parseInt(document.getElementById('user-age').value),
+                hour: parseInt(document.getElementById('hour').value),
+                transaction_type: document.getElementById('transaction-type').value
+            };
+            
+            try {
+                const response = await fetch('http://localhost:5000/api/detect', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                const statusClass = result.fraud_status === 'FRAUD' || result.fraud_status === 'HIGH_RISK' ? 'alert' : 'success';
+                
+                resultDiv.innerHTML = `
+                    <div class="${statusClass}">
+                        <h4>Test Result: ${result.fraud_status}</h4>
+                        <p><strong>Quantum Score:</strong> ${(result.quantum_score * 100).toFixed(1)}%</p>
+                        <p><strong>Final Score:</strong> ${(result.final_score * 100).toFixed(1)}%</p>
+                        <p><strong>Processing Time:</strong> ${(result.processing_time * 1000).toFixed(2)}ms</p>
+                        <p><strong>Confidence:</strong> ${(result.confidence * 100).toFixed(1)}%</p>
+                    </div>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="alert">
+                        <h4>Error</h4>
+                        <p>Failed to test transaction: ${error.message}</p>
+                        <p>Make sure the backend server is running on http://localhost:5000</p>
+                    </div>
+                `;
+            }
+        });
+
+        // Initialize the dashboard
+        initializeQubits();
+        
+        // Simulate real-time updates if no WebSocket connection
+        setInterval(() => {
+            if (!socket.connected) {
+                // Mock data for demo purposes
+                const mockData = {
+                    performance_metrics: {
+                        total_transactions: Math.floor(Math.random() * 1000) + 500,
+                        fraud_detected: Math.floor(Math.random() * 50) + 10,
+                        quantum_accuracy: 0.95 + Math.random() * 0.05,
+                        processing_time_avg: 0.001 + Math.random() * 0.002,
+                        fraud_rate: Math.random() * 0.1,
+                        blockchain_transactions: Math.floor(Math.random() * 100) + 20
+                    },
+                    quantum_circuit_state: {
+                        circuit_depth: 15 + Math.floor(Math.random() * 10),
+                        entanglement_measure: Math.random(),
+                        coherence_time: 50 + Math.random() * 50,
+                        error_rate: 0.001 + Math.random() * 0.01
+                    },
+                    live_transactions: [
+                        {
+                            transaction_id: `tx_${Date.now()}`,
+                            timestamp: new Date().toISOString(),
+                            amount: Math.floor(Math.random() * 100000) + 1000,
+                            location: ['New York', 'London', 'Singapore', 'Cayman Islands'][Math.floor(Math.random() * 4)],
+                            merchant: ['Regular Store', 'Online Casino', 'Offshore Bank'][Math.floor(Math.random() * 3)],
+                            fraud_status: ['NORMAL', 'SUSPICIOUS', 'HIGH_RISK', 'FRAUD'][Math.floor(Math.random() * 4)],
+                            quantum_score: Math.random()
+                        }
+                    ]
+                };
+                
+                updateMetrics(mockData.performance_metrics);
+                updateQuantumState(mockData);
+                updateTransactions(mockData.live_transactions);
+                updateChart(mockData.performance_metrics);
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

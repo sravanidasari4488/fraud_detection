@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum User Generation & Fraud Detection</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border-radius: 25px;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            background: #fff;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .generate-section {
+            text-align: center;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .users-section {
+            grid-column: 1 / -1;
+        }
+
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .user-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #4CAF50;
+            transition: all 0.3s ease;
+        }
+
+        .user-card.fraudster {
+            border-left-color: #f44336;
+            background: linear-gradient(135deg, #fff5f5, #fff);
+        }
+
+        .user-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .user-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .user-status.legitimate {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .user-status.fraudster {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .user-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            font-size: 0.9rem;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .fraud-reasons {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .fraud-reasons h4 {
+            color: #f44336;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .fraud-reasons ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .fraud-reasons li {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+            padding-left: 15px;
+            position: relative;
+        }
+
+        .fraud-reasons li:before {
+            content: "•";
+            color: #f44336;
+            position: absolute;
+            left: 0;
+        }
+
+        .charts-section {
+            grid-column: 1 / -1;
+            margin-top: 30px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .chart-container h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .export-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .export-btn {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .export-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(76, 175, 80, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .users-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-users"></i> Quantum User Generation & Fraud Detection</h1>
+            <p>Generate 20 users with random names, 5 randomly selected as fraudsters</p>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>Quantum Analysis Ready</span>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="card generate-section">
+                <h2><i class="fas fa-magic"></i> Generate Users</h2>
+                <p>Click the button below to generate 20 users with random Indian names. 5 users will be randomly selected as fraudsters based on their transaction patterns.</p>
+                
+                <button id="generate-btn" class="generate-btn">
+                    <i class="fas fa-play"></i> Generate 20 Users with Quantum Analysis
+                </button>
+                
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <span>Generating users and analyzing fraud patterns...</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-info-circle"></i> How It Works</h2>
+                <ul style="list-style: none; padding-left: 0;">
+                    <li style="margin-bottom: 10px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: #667eea;">1.</span>
+                        Generates 20 unique users with random Indian names
+                    </li>
+                    <li style="margin-bottom: 10px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: #667eea;">2.</span>
+                        Randomly selects 5 users as fraudsters (different each time)
+                    </li>
+                    <li style="margin-bottom: 10px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: #667eea;">3.</span>
+                        Creates user-to-user transactions for all users
+                    </li>
+                    <li style="margin-bottom: 10px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: #667eea;">4.</span>
+                        Quantum AI analyzes patterns and detects fraudsters
+                    </li>
+                    <li style="margin-bottom: 10px; padding-left: 20px; position: relative;">
+                        <span style="position: absolute; left: 0; color: #667eea;">5.</span>
+                        Provides detailed explanations for fraud detection
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="results-section" class="hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="total-users">0</h3>
+                    <p>Total Users</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="total-transactions">0</h3>
+                    <p>Total Transactions</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="fraudsters-detected">0</h3>
+                    <p>Fraudsters Detected</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="fraud-rate">0%</h3>
+                    <p>Fraud Rate</p>
+                </div>
+            </div>
+
+            <div class="card users-section">
+                <h2><i class="fas fa-users"></i> Generated Users</h2>
+                <div id="users-grid" class="users-grid">
+                    <!-- Users will be populated here -->
+                </div>
+            </div>
+
+            <div class="charts-section">
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-pie"></i> Fraud Detection Analysis</h3>
+                    <canvas id="fraudChart" width="400" height="200"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3><i class="fas fa-chart-bar"></i> Transaction Patterns</h3>
+                    <canvas id="patternChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+
+            <div class="export-section">
+                <button id="export-btn" class="export-btn">
+                    <i class="fas fa-download"></i> Export Results to JSON
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let fraudChart = null;
+        let patternChart = null;
+        let currentResults = null;
+
+        document.getElementById('generate-btn').addEventListener('click', async function() {
+            const btn = this;
+            const loading = document.getElementById('loading');
+            const resultsSection = document.getElementById('results-section');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            loading.style.display = 'flex';
+            resultsSection.classList.add('hidden');
+
+            try {
+                // Simulate API call to backend
+                const results = await generateUsersWithQuantumAnalysis();
+                currentResults = results;
+                
+                // Display results
+                displayResults(results);
+                
+                // Show results section
+                resultsSection.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error generating users:', error);
+                alert('Error generating users. Please try again.');
+            } finally {
+                // Re-enable button and hide loading
+                btn.disabled = false;
+                loading.style.display = 'none';
+            }
+        });
+
+        document.getElementById('export-btn').addEventListener('click', async function() {
+            if (currentResults) {
+                try {
+                    const response = await fetch('/api/export-results', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        alert(`✅ Results exported successfully to ${data.filename}`);
+                    } else {
+                        // Fallback to client-side export
+                        exportToJSON(currentResults);
+                    }
+                } catch (error) {
+                    console.error('Error exporting via API:', error);
+                    // Fallback to client-side export
+                    exportToJSON(currentResults);
+                }
+            }
+        });
+
+        async function generateUsersWithQuantumAnalysis() {
+            // Call the real Python backend API
+            try {
+                const response = await fetch('/api/generate-users', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        transactions_per_user: 25
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.message || data.error);
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error calling backend API:', error);
+                // Fallback to mock data if backend is not available
+                console.log('Falling back to mock data...');
+                return new Promise((resolve) => {
+                    setTimeout(() => {
+                        const users = generateMockUsers();
+                        const transactions = generateMockTransactions(users);
+                        const analysis = analyzeFraudPatterns(users, transactions);
+                        
+                        resolve({
+                            users: users,
+                            transactions: transactions,
+                            analysis: analysis
+                        });
+                    }, 1000);
+                });
+            }
+        }
+
+        function generateMockUsers() {
+            const firstNames = [
+                "Aarav", "Aisha", "Arjun", "Diya", "Ishaan", "Kavya", "Lakshay", "Mira", "Neel", "Priya",
+                "Rohan", "Saanvi", "Tanish", "Zara", "Aditya", "Ananya", "Dhruv", "Ira", "Kabir", "Maya"
+            ];
+            
+            const lastNames = [
+                "Sharma", "Verma", "Patel", "Kumar", "Singh", "Gupta", "Malhotra", "Kapoor", "Joshi", "Chopra",
+                "Reddy", "Nair", "Iyer", "Menon", "Pillai", "Nayak", "Das", "Bose", "Banerjee", "Chatterjee"
+            ];
+
+            const locations = [
+                "Mumbai", "Delhi", "Bangalore", "Chennai", "Kolkata", "Dubai", "Singapore", "Hong Kong"
+            ];
+
+            const occupations = [
+                "Business Owner", "Doctor", "Tech Executive", "Lawyer", "Banker", "Software Engineer",
+                "Marketing Manager", "Data Scientist", "Teacher", "Designer", "Student", "Freelancer"
+            ];
+
+            // Generate 20 unique users
+            const users = [];
+            const usedNames = new Set();
+            
+            while (users.length < 20) {
+                const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+                const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+                const name = `${firstName}_${lastName}`;
+                
+                if (!usedNames.has(name)) {
+                    usedNames.add(name);
+                    
+                    const balance = Math.floor(Math.random() * 1000000) + 50000;
+                    const age = Math.floor(Math.random() * 40) + 20;
+                    const location = locations[Math.floor(Math.random() * locations.length)];
+                    const occupation = occupations[Math.floor(Math.random() * occupations.length)];
+                    
+                    users.push({
+                        user_id: name,
+                        name: name,
+                        balance: balance,
+                        age: age,
+                        location: location,
+                        occupation: occupation,
+                        is_fraudster: false,
+                        fraud_reasons: [],
+                        quantum_risk_score: 0
+                    });
+                }
+            }
+
+            // Randomly select 5 fraudsters
+            const fraudsterIndices = [];
+            while (fraudsterIndices.length < 5) {
+                const index = Math.floor(Math.random() * 20);
+                if (!fraudsterIndices.includes(index)) {
+                    fraudsterIndices.push(index);
+                }
+            }
+
+            fraudsterIndices.forEach(index => {
+                users[index].is_fraudster = true;
+                users[index].quantum_risk_score = Math.random() * 0.4 + 0.6; // High risk score
+                
+                // Add fraud reasons
+                const reasons = [
+                    "High-value transactions exceeding normal patterns",
+                    "Frequent transactions to high-risk offshore locations",
+                    "Suspicious cryptocurrency and gambling transactions",
+                    "Unusual late-night transaction patterns",
+                    "Excessive peer-to-peer money transfers"
+                ];
+                
+                const numReasons = Math.floor(Math.random() * 3) + 2;
+                users[index].fraud_reasons = reasons.slice(0, numReasons);
+            });
+
+            return users;
+        }
+
+        function generateMockTransactions(users) {
+            const transactions = [];
+            let transactionId = 1;
+
+            users.forEach(user => {
+                const numTransactions = Math.floor(Math.random() * 20) + 15; // 15-35 transactions per user
+                
+                for (let i = 0; i < numTransactions; i++) {
+                    const amount = user.is_fraudster ? 
+                        Math.random() * user.balance * 0.3 + user.balance * 0.1 : // Higher amounts for fraudsters
+                        Math.random() * user.balance * 0.05 + user.balance * 0.01; // Normal amounts
+                    
+                    transactions.push({
+                        transaction_id: `TXN${transactionId.toString().padStart(6, '0')}`,
+                        user_id: user.user_id,
+                        amount: amount,
+                        timestamp: new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000),
+                        is_fraud: user.is_fraudster
+                    });
+                    
+                    transactionId++;
+                }
+            });
+
+            return transactions;
+        }
+
+        function analyzeFraudPatterns(users, transactions) {
+            const fraudsters = users.filter(user => user.is_fraudster);
+            const totalTransactions = transactions.length;
+            const fraudTransactions = transactions.filter(t => t.is_fraud).length;
+            
+            return {
+                total_users: users.length,
+                total_transactions: totalTransactions,
+                fraudsters_detected: fraudsters.length,
+                fraud_rate: (fraudTransactions / totalTransactions * 100).toFixed(2),
+                fraudsters: fraudsters
+            };
+        }
+
+        function displayResults(results) {
+            // Update statistics
+            document.getElementById('total-users').textContent = results.analysis.total_users;
+            document.getElementById('total-transactions').textContent = results.analysis.total_transactions.toLocaleString();
+            document.getElementById('fraudsters-detected').textContent = results.analysis.fraudsters_detected;
+            document.getElementById('fraud-rate').textContent = results.analysis.fraud_rate + '%';
+
+            // Display users
+            displayUsers(results.users);
+
+            // Create charts
+            createCharts(results);
+        }
+
+        function displayUsers(users) {
+            const usersGrid = document.getElementById('users-grid');
+            usersGrid.innerHTML = '';
+
+            users.forEach(user => {
+                const userCard = document.createElement('div');
+                userCard.className = `user-card ${user.is_fraudster ? 'fraudster' : ''}`;
+                
+                userCard.innerHTML = `
+                    <div class="user-header">
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-status ${user.is_fraudster ? 'fraudster' : 'legitimate'}">
+                            ${user.is_fraudster ? '🔴 Fraudster' : '🟢 Legitimate'}
+                        </div>
+                    </div>
+                    <div class="user-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Location:</div>
+                            <div class="detail-value">${user.location}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Balance:</div>
+                            <div class="detail-value">₹${user.balance.toLocaleString()}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Age:</div>
+                            <div class="detail-value">${user.age} years</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Occupation:</div>
+                            <div class="detail-value">${user.occupation}</div>
+                        </div>
+                    </div>
+                    ${user.is_fraudster ? `
+                        <div class="fraud-reasons">
+                            <h4>🚨 Fraud Indicators:</h4>
+                            <ul>
+                                ${user.fraud_reasons.map(reason => `<li>${reason}</li>`).join('')}
+                            </ul>
+                        </div>
+                    ` : ''}
+                `;
+                
+                usersGrid.appendChild(userCard);
+            });
+        }
+
+        function createCharts(results) {
+            // Fraud Detection Chart
+            const fraudCtx = document.getElementById('fraudChart').getContext('2d');
+            if (fraudChart) fraudChart.destroy();
+            
+            fraudChart = new Chart(fraudCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Legitimate Users', 'Fraudsters Detected'],
+                    datasets: [{
+                        data: [
+                            results.analysis.total_users - results.analysis.fraudsters_detected,
+                            results.analysis.fraudsters_detected
+                        ],
+                        backgroundColor: ['#4CAF50', '#f44336'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Transaction Pattern Chart
+            const patternCtx = document.getElementById('patternChart').getContext('2d');
+            if (patternChart) patternChart.destroy();
+            
+            const locations = [...new Set(results.users.map(u => u.location))];
+            const locationData = locations.map(location => {
+                const usersInLocation = results.users.filter(u => u.location === location);
+                const fraudstersInLocation = usersInLocation.filter(u => u.is_fraudster).length;
+                return fraudstersInLocation;
+            });
+
+            patternChart = new Chart(patternCtx, {
+                type: 'bar',
+                data: {
+                    labels: locations,
+                    datasets: [{
+                        label: 'Fraudsters by Location',
+                        data: locationData,
+                        backgroundColor: '#667eea',
+                        borderColor: '#764ba2',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        function exportToJSON(results) {
+            const dataStr = JSON.stringify(results, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(dataBlob);
+            link.download = `user_generation_results_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+        }
+    </script>
+</body>
+</html>

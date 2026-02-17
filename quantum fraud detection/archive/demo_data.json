@@ -1,0 +1,43 @@
+{
+  "transactions": [
+    {
+      "transaction_id": "DEMO_001",
+      "amount": 75000,
+      "location": "Cayman Islands",
+      "merchant": "Offshore Bank",
+      "user_balance": 150000,
+      "user_age": 28,
+      "hour": 2,
+      "is_fraud": true
+    },
+    {
+      "transaction_id": "DEMO_002",
+      "amount": 1200,
+      "location": "Mumbai",
+      "merchant": "Amazon India",
+      "user_balance": 50000,
+      "user_age": 35,
+      "hour": 14,
+      "is_fraud": false
+    },
+    {
+      "transaction_id": "DEMO_003",
+      "amount": 45000,
+      "location": "Mauritius",
+      "merchant": "Cryptocurrency Exchange",
+      "user_balance": 100000,
+      "user_age": 42,
+      "hour": 3,
+      "is_fraud": true
+    }
+  ],
+  "blockchain_txs": [
+    {
+      "tx_hash": "0x1234567890abcdef1234567890abcdef12345678",
+      "chain": "ethereum",
+      "value": 2.5,
+      "from_address": "0xabcdef1234567890abcdef1234567890abcdef12",
+      "to_address": "0x9876543210fedcba9876543210fedcba98765432"
+    }
+  ]
+}

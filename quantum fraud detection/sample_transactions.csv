@@ -1,0 +1,16 @@
+amount,location,merchant,user_age,hour,transaction_type
+6225000,Cayman Islands,Offshore Bank,28,2,BANK_TRANSFER
+124500,New York,Regular Store,35,14,CREDIT_CARD
+4150000,Mauritius,Cryptocurrency Exchange,42,23,CRYPTO
+207500,London,Online Casino,25,3,CREDIT_CARD
+8300000,Panama,Offshore Bank,38,1,WIRE_TRANSFER
+41500,Singapore,Regular Store,29,12,CREDIT_CARD
+6225000,Seychelles,Mixer Service,31,4,CRYPTO
+249000,New York,Gambling Site,27,22,CREDIT_CARD
+3735000,Cayman Islands,Dark Web Market,33,0,CRYPTO
+99600,London,Regular Store,41,15,CREDIT_CARD
+7055000,Panama,Offshore Bank,26,1,BANK_TRANSFER
+66400,Mauritius,Regular Store,39,10,CREDIT_CARD
+4980000,Seychelles,Cryptocurrency Exchange,24,3,CRYPTO
+149400,Singapore,Online Casino,36,21,CREDIT_CARD
+7885000,Cayman Islands,Offshore Bank,30,0,WIRE_TRANSFER

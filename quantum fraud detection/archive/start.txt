@@ -1,0 +1,4 @@
+python quantum_fraud_detection_advanced.py
+backend
+npm run dev
+frontend
